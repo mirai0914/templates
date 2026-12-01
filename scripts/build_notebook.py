@@ -328,7 +328,7 @@ def formula_stirling():
         ])
 
     def line3(p):
-        add_text_run(p, "• 卷积容斥通项：")
+        add_text_run(p, "• 卷积 / 容斥通项：")
         add_omath(p, [
             m_delim([m_r("n, k")], "{", "}"),
             m_r(" = "),
@@ -338,8 +338,12 @@ def formula_stirling():
                 m_frac(m_sup(m_r("j"), m_r("n")), [m_r("j!")]),
             ])
         ])
-        add_text_run(p, "（单行大数求解依赖板子 2 的 ")
+        add_text_run(p, "（单行大数用板子 2 的 ")
         add_code_span(p, "NTT")
+        add_text_run(p, "；单点直接 ")
+        add_code_span(p, "StirlingSingle")
+        add_text_run(p, " ")
+        add_omath(p, [m_r("O", "p"), m_delim([m_r("k "), m_r("log ", "p"), m_r("n")])])
         add_text_run(p, "）")
 
     return [line1, line2, line3]
@@ -531,8 +535,8 @@ BOARDS = [
     {
         "id": "4",
         "cat": "组合数学",
-        "title": "斯特林数 (O(N²) 递推打表 + NTT 单行求解)",
-        "complexity": "O(N²) / O(N log N)",
+        "title": "斯特林数 (O(N²) 打表 + NTT 单行 + 单点容斥)",
+        "complexity": "O(N²) / O(N log N) / O(K log N)",
         "formula_fn": formula_stirling,
         "file": "src/math/stirling.cpp",
         "keep_includes": False,
