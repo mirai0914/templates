@@ -1,17 +1,15 @@
 #pragma once
 #include <bits/stdc++.h>
+#include "ntt.cpp" // 依赖板子 2 的 NTT 结构体
 using namespace std;
 
 using ll = long long;
 
 /**
  * 斯特林数 (O(N^2) 递推打表 + NTT 单行求解)
- * 常用恒等式:
- *   x^n = sum {n, k} x^{underline k}
- *   x^{overline n} = sum [n, k] x^k
  */
 
-// 模块 1: O(N^2) 斯特林数打表 (适合 N <= 5000)
+// 模块 1: O(N^2) 斯特林数打表 (适合 N <= 5000，需频繁查任意 (n, k))
 struct StirlingTable {
     const int MOD = 998244353;
     int n = 0;
@@ -38,27 +36,27 @@ struct StirlingTable {
         }
     }
 
-    // 功能: 查询第一类斯特林数 [x, y]
+    // 功能: 查询第一类斯特林数 [x, y] (x 个元素划分为 y 个非空圆排列)
     int query_s1(int x, int y) const {
         if (x < 0 || y < 0 || y > x || x > n) return 0;
         return s1[x][y];
     }
 
-    // 功能: 查询第二类斯特林数 {x, y}
+    // 功能: 查询第二类斯特林数 {x, y} (x 个元素划分为 y 个非空集合)
     int query_s2(int x, int y) const {
         if (x < 0 || y < 0 || y > x || x > n) return 0;
         return s2[x][y];
     }
 };
 
-// 模块 2: 快速单行求解 (适合 N <= 10^5, 依赖 NTT)
+// 模块 2: 快速单行求解 (适合 N <= 10^5，只需固定行的全部列，依赖板子 2 的 NTT)
 struct StirlingRow {
     const int MOD = 998244353;
 
-    // 功能: NTT 卷积求解第二类斯特林数第 n 行 {n, 0 ... n} (O(N log N))
-    // 传参: n 行号, ntt NTT 实例
-    template <typename NTTOp>
-    vector<int> row_s2(int n, const NTTOp& ntt) const {
+    // 功能: NTT 卷积求第二类斯特林数第 n 行全部结果 (O(N log N))
+    // 传参: n 行号, ntt 板子 2 的 NTT 实例
+    // 返回: 长度为 n + 1 的向量 res，res[k] 即为 {n, k} % MOD (0 <= k <= n)
+    vector<int> row_s2(int n, const NTT& ntt) const {
         if (n == 0) return {1};
 
         vector<int> fac(n + 1, 1), ifac(n + 1, 1);
@@ -77,24 +75,29 @@ struct StirlingRow {
         return c;
     }
 
-    // 功能: 分治 NTT 求解第一类斯特林数第 n 行 [n, 0 ... n] (O(N log^2 N))
-    // 传参: n 行号, ntt NTT 实例
-    template <typename NTTOp>
-    vector<int> row_s1(int n, const NTTOp& ntt) const {
+    // 功能: 分治 NTT 求第一类斯特林数第 n 行全部结果 (O(N log^2 N))
+    // 传参: n 行号, ntt 板子 2 的 NTT 实例
+    // 返回: 长度为 n + 1 的向量 res，res[k] 即为 [n, k] % MOD (0 <= k <= n)
+    vector<int> row_s1(int n, const NTT& ntt) const {
         if (n == 0) return {1};
         vector<vector<int>> polys(n);
-        for (int i = 0; i < n; ++i) polys[i] = {i, 1};
+        for (int i = 0; i < n; ++i) polys[i] = {i, 1}; // 构造多项式 (x + i)
         return ntt.poly_prod(polys);
     }
 };
 
 /*
 使用示范:
-    StirlingTable st(2000);
-    int v1 = st.query_s1(4, 2); // [4, 2] = 11
-    int v2 = st.query_s2(4, 2); // {4, 2} = 7
+    // 1. O(N^2) 打表法 (适合 N <= 5000 且需要随机查询不同行不同列的场景):
+    StirlingTable st(2000);       // 预处理 0 ~ 2000 的全部第一/二类斯特林数
+    int v1 = st.query_s1(4, 2);   // 11: 4 个元素分成 2 个圆排列 [4, 2]
+    int v2 = st.query_s2(4, 2);   // 7 : 4 个元素分成 2 个非空集合 {4, 2}
 
-    NTT ntt; StirlingRow sr;
-    vector<int> r2 = sr.row_s2(100000, ntt);
-    vector<int> r1 = sr.row_s1(100000, ntt);
+    // 2. NTT 单行求解 (适合 N 很大、如 N <= 1e5，但只需同一行所有 k 的答案):
+    NTT ntt;                      // 需要先引入板子 2 的 NTT
+    StirlingRow sr;
+    int n = 100000;
+    vector<int> r2 = sr.row_s2(n, ntt); // 长度 n + 1: r2[k] 存第二类斯特林数 {n, k} % MOD (k = 0..n)
+    vector<int> r1 = sr.row_s1(n, ntt); // 长度 n + 1: r1[k] 存第一类斯特林数 [n, k] % MOD (k = 0..n)
+    // 示例查值 (若 n = 4): r2[2] == 7 ({4, 2}), r1[2] == 11 ([4, 2]), r2[0] == 0
 */

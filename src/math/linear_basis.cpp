@@ -159,11 +159,21 @@ struct PrefixLinearBasis {
 
 /*
 使用示范:
-    LinearBasis lb(60);
-    for (ll x : a) lb.insert(x);
-    ll mx = lb.query_max(), kth = lb.query_kth(k);
+    // 1. 基础线性基 (B 为最大二进制位数，值域 <= 1e18 取默认 60，int 范围取 31 更快):
+    LinearBasis lb(60);                  // 多测清空请调用 lb.clear()
+    for (ll x : a) lb.insert(x);         // 若插入失败说明线性相关 (已设置 lb.has_zero = true)
 
+    ll mx = lb.query_max();              // 所有非空子集能异或出的最大值 (可传 base 查 base ^ sub 最大值)
+    ll mn = lb.query_min(true);          // 最小异或和: 传 true 时若 has_zero 返回 0，传 false 查非零最小值
+    bool can = lb.check(val);            // 判断 val 能否被若干元素异或出来
+    ll kth = lb.query_kth(k);            // 第 k 小异或和 (1-indexed: 若 has_zero 则 k=1 为 0; 越界返回 -1)
+    // 注意: 共有 (1ULL << lb.cnt) 种不同异或值 (含 0 时需视题目是否允许空集); 合并用 lb.merge(other)
+
+    // 2. 前缀线性基 (静态区间 [l, r] 子集最大异或和, a 须 1-indexed):
     vector<PrefixLinearBasis> pre(n + 1, PrefixLinearBasis(60));
-    for (int i = 1; i <= n; ++i) { pre[i] = pre[i - 1]; pre[i].insert(a[i], i); }
-    ll ans = pre[r].query_max(l);
+    for (int i = 1; i <= n; ++i) {
+        pre[i] = pre[i - 1];             // 先整份继承前一个前缀基
+        pre[i].insert(a[i], i);          // 再贪心插入位置 i 的值 a[i]
+    }
+    ll ans = pre[r].query_max(l);        // O(B) 在线查询闭区间 [l, r] 的子集最大异或和
 */

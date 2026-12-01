@@ -104,7 +104,17 @@ struct EulerPower {
 /*
 使用示范:
     EulerPower ep;
-    ll phi_val = ep.get_phi(1000000007LL);
+
+    // 1. O(sqrt(n)) 单点求大数的欧拉函数 phi(n) (支持到 1e18，无需建表)
+    ll phi_val = ep.get_phi(1000000007LL); // 1000000006
+
+    // 2. 指数超大只能读成字符串时的欧拉降幂 (无需满足 gcd(a, m) == 1)
     ll ans1 = ep.pow_str(2, "1000000000000000000000000000000", 1000000007);
-    ll ans2 = ep.query_tower({2, 3, 2}, 0, 2, 1000); // 512
+
+    // 3. 指数在 long long 范围内的欧拉降幂: 计算 2^1000000000 % 1000
+    ll ans2 = ep.pow_num(2, 1000000000LL, 1000);
+
+    // 4. 幂塔递归降幂 (a 为 0-indexed): 自右向左计算 a[l]^(a[l+1]^...^a[r]) % m
+    vector<ll> a = {2, 3, 2};              // 下标 0..2: 计算 2 ^ (3 ^ 2) % 1000 = 2^9 % 1000 = 512
+    ll ans3 = ep.query_tower(a, 0, 2, 1000); // 512
 */

@@ -109,9 +109,12 @@ struct PartitionSqrt {
 
 /*
 使用示范:
-    PartitionPentagonal pp(100000);
-    int p5 = pp.query(5);   // 7
+    // 1. 一次预处理 0 ~ N 全部的分拆数 (多组询问或需要前 N 项全部 p[i] 时首选):
+    PartitionPentagonal pp(100000); // 预处理 p[0]..p[100000]
+    int p5 = pp.query(5);           // 7 (即 5, 4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1, 1+1+1+1+1)
+    int p100_a = pp.p[100];         // 也可以直接读取数组 p[x]
 
+    // 2. 根号分治 DP (单点计算 p(n)，或题目对划分元素的个数/奇偶/互异性有额外限制时拿来魔改):
     PartitionSqrt ps;
-    int p100 = ps.calc(100); // 190569291
+    int p100_b = ps.calc(100);      // 190569291 (% 998244353)
 */

@@ -51,16 +51,33 @@ using heap = __gnu_pbds::priority_queue<T, Compare, pairing_heap_tag>;
 
 /*
 基础用法示范:
+    // 1. 平衡树 (默认元素去重且升序):
     ordered_set<int> tr;
-    tr.insert(10); tr.insert(20);
-    int rk = tr.order_of_key(20);   // 1 (严格小于 20 的个数)
-    int v = *tr.find_by_order(0);   // 10 (0-indexed 第 0 小)
-    tr.erase(tr.lower_bound(20));
+    tr.insert(10); tr.insert(20); tr.insert(30);
+    int rk = tr.order_of_key(20);          // 1 (严格小于 20 的元素个数; 求 1-indexed 排名需 +1)
+    int val = *tr.find_by_order(0);        // 10 (0-indexed 第 0 小元素; 若越界返回 tr.end())
+    auto it = tr.lower_bound(20);          // 第一个 >= 20 的迭代器
+    if (it != tr.end()) tr.erase(it);      // 按迭代器删除
 
+    //    若需允许重复元素 (Multiset): 存 {值, 唯一递增编号 uid} 代替 less_equal!
+    //    ordered_set<array<ll, 2>> ms; int uid = 0;
+    //    ms.insert({x, ++uid});                               // 插入
+    //    auto p = ms.lower_bound({x, 0}); ms.erase(p);        // 只删一个值为 x 的元素
+    //    int rk = ms.order_of_key({x, 0}) + 1;                // 1-indexed 排名
+    //    ll kth = (*ms.find_by_order(k - 1))[0];              // 1-indexed 第 k 小值
+
+    // 2. 防卡哈希表 (用法同 unordered_map, 但禁止调用 .count() —— gp_hash_table 没有该方法!):
     safe_map<ll, int> mp;
-    mp[123456789LL] = 1;
+    mp[123456789LL] = 42;
+    if (mp.find(123456789LL) != mp.end()) {
+        int v = mp[123456789LL];
+    }
 
+    // 3. 可并配对堆 (默认大根堆; 想要小根堆写 heap<int, greater<int>>):
     heap<int> h1, h2;
-    auto it = h1.push(10); h1.modify(it, 30);
-    h2.push(40); h1.join(h2);       // h1.top() == 40
+    auto h_it = h1.push(10);               // push 返回可跟踪节点的迭代器
+    h1.modify(h_it, 30);                   // O(log N) 原地修改堆内指定节点为 30 (可用于 Dijkstra 优化)
+    h2.push(40);
+    h1.join(h2);                           // O(1) 将 h2 并入 h1 (注意合并后 h2 自动变空!)
+    int top_val = h1.top();                // 40; 可用 h1.erase(h_it) 任意删节点
 */

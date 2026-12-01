@@ -71,7 +71,19 @@ struct EXCRT {
 };
 
 /*
-使用示范:
+使用示范 (求解同余方程组 x ≡ r[i] (mod m[i])，模数 m[i] 无需两两互质):
     EXCRT excrt;
-    auto [ans, M] = excrt.solve({2, 3, 2}, {3, 5, 7}); // ans = 23, M = 105
+
+    // 方式 1: 一次性传入完整方程组求解
+    // 示例: x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7)
+    vector<ll> r = {2, 3, 2}, m = {3, 5, 7};
+    auto [ans, M] = excrt.solve(r, m); // ans = 23 (最小非负解), M = 105 (通解周期 lcm)
+    if (ans == -1) cout << "No Solution\n";
+
+    // 方式 2: 动态逐条加入方程 (多测记得先调用 excrt.clear())
+    excrt.clear();
+    excrt.add(2, 4);                     // x ≡ 2 (mod 4)
+    excrt.add(4, 6);                     // x ≡ 4 (mod 6)
+    if (!excrt.ok) cout << "No Solution\n";
+    // 此时 excrt.ans == 10 (最小非负解), excrt.M == 12 (通解为 10 + k * 12)
 */

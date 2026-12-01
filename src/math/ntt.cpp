@@ -90,7 +90,7 @@ struct NTT {
     }
 
     // 功能: 多项式快速幂 A^k(x)
-    // 传参: a 底数多项式系数, k 幂次, lim 最高次数限制 (截断到 <= lim 项, 默认 -1 不截断)
+    // 传参: a 底数多项式系数, k 幂次, lim 最高次数限制 (截断保留到 <= lim 次项, 默认 -1 不截断)
     // 返回: 结果多项式系数向量
     vector<int> poly_pow(vector<int> a, ll k, int lim = -1) const {
         vector<int> res = {1};
@@ -132,9 +132,17 @@ struct NTT {
 };
 
 /*
-使用示范:
+使用示范 (约定: 下标 i 对应 x^i 项系数，即 {a0, a1, a2} 表示 a0 + a1*x + a2*x^2):
     NTT ntt;
-    vector<int> c = ntt.mult({1, 2}, {3, 4});                // {3, 10, 8}
-    vector<int> p = ntt.poly_pow({1, 1}, 3, 2);              // {1, 3, 3}
-    vector<int> prod = ntt.poly_prod({{1, 1}, {1, 2}, {1, 3}}); // {1, 6, 11, 6}
+
+    // 1. 多项式乘法: (1 + 2x) * (3 + 4x) = 3 + 10x + 8x^2
+    vector<int> c = ntt.mult({1, 2}, {3, 4}); // c == {3, 10, 8}
+
+    // 2. 多项式快速幂: (1 + x)^3 = 1 + 3x + 3x^2 + x^3
+    //    第 3 个参数 lim = 2 表示只保留 <= 2 次的项 (向量长度为 3); 不传则默认保留全部项
+    vector<int> p = ntt.poly_pow({1, 1}, 3, 2); // p == {1, 3, 3}
+
+    // 3. 多项式分治连乘: (1 + x) * (1 + 2x) * (1 + 3x) = 1 + 6x + 11x^2 + 6x^3
+    vector<vector<int>> polys = {{1, 1}, {1, 2}, {1, 3}};
+    vector<int> prod = ntt.poly_prod(polys);    // prod == {1, 6, 11, 6} (若只需前 K 项可传 lim = K)
 */

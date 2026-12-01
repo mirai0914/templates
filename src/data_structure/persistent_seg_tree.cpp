@@ -7,7 +7,7 @@ using ll = long long;
 /**
  * 主席树 (可持久化权值线段树 - Persistent Segment Tree)
  * 复杂度: 空间 O(N log M) 动态开点, 单次插/查 O(log M), 建树 O(N log N)
- * 特性: 支持 int / ll 输入数组 (1-indexed), 内置离散化与多测自闭环清空。
+ * 特性: 支持 int / ll 输入数组 (须 1-indexed), 内置离散化与多测自闭环清空。
  */
 struct PersistentSegTree {
     struct Node {
@@ -17,16 +17,13 @@ struct PersistentSegTree {
     int n = 0, m = 0;
     vector<int> roots;
     vector<Node> tr;
-    vector<ll> vals; // 离散化去重原值表
+    vector<ll> vals; // 离散化去重升序原值表
 
     PersistentSegTree() {}
-    template <typename T>
-    PersistentSegTree(const vector<T>& a) {
-        build(a);
-    }
+    PersistentSegTree(const vector<ll>& a) { build(a); }
+    PersistentSegTree(const vector<int>& a) { build(a); }
 
-    // 功能: 在历史版本 p 基础上，值域位置 pos 计数 +1 生成新版本
-    // 传参: p 旧版本根编号, l, r 当前值域, pos 值域下标 (1 <= pos <= m)
+    // 功能: 在历史版本 p 基础上，值域位置 pos 计数 +1 生成新版本节点编号
     int insert(int p, int l, int r, int pos) {
         int u = tr.size();
         tr.push_back(tr[p]);
@@ -47,9 +44,8 @@ struct PersistentSegTree {
         return query(tr[u].rc, tr[v].rc, mid + 1, r, k - left_cnt);
     }
 
-    // 功能: 一键构建前缀主席树 (a 须为 1-indexed)
-    template <typename T>
-    void build(const vector<T>& a) {
+    // 功能: 仅初始化离散化表与根节点空间 (供线性建树或树上 DFS 建树共用, a 须 1-indexed)
+    void init(const vector<ll>& a) {
         if ((int)a.size() <= 1) {
             n = m = 0;
             roots.assign(1, 0);
@@ -61,17 +57,23 @@ struct PersistentSegTree {
         roots.assign(n + 1, 0);
         tr.clear();
         tr.reserve(n * 20 + 5);
-        tr.emplace_back(); // 0 号空节点
+        tr.emplace_back(); // 0 号空节点 (lc=0, rc=0, cnt=0)
 
         vals.assign(a.begin() + 1, a.end());
         sort(vals.begin(), vals.end());
         vals.erase(unique(vals.begin(), vals.end()), vals.end());
         m = vals.size();
+    }
+    void init(const vector<int>& a) { init(vector<ll>(a.begin(), a.end())); }
 
+    // 功能: 一键构建前缀主席树 (a 须为 1-indexed, a[0] 占位)
+    void build(const vector<ll>& a) {
+        init(a);
         for (int i = 1; i <= n; ++i) {
             roots[i] = insert(roots[i - 1], get_pos(a[i]));
         }
     }
+    void build(const vector<int>& a) { build(vector<ll>(a.begin(), a.end())); }
 
     // --- 一行小封装入口 ---
     int insert(int p, int pos) { return insert(p, 1, m, pos); }
@@ -112,8 +114,17 @@ struct PersistentSegTree {
 
 /*
 使用示范:
-    vector<int> a = {0, 3, -1, 5, 2, 4, 2, 5, 10, -5}; // 1-indexed
-    PersistentSegTree pst(a);
-    ll val = pst.query_kth(2, 6, 3);
-    int cnt = pst.count_range(2, 6, 2, 4);
+    // 1. 静态区间第 k 小 & 值域计数 (注意: 输入数组 a 必须是 1-indexed，a[0] 只作占位!)
+    vector<int> a = {0, 3, -1, 5, 2, 4, 2, 5, 10, -5}; // 有效元素是 a[1]..a[9]
+    PersistentSegTree pst(a);                          // 构造时自动完成离散化与全部前缀建树 (也支持 vector<ll>)
+
+    ll val = pst.query_kth(2, 6, 3);                   // 查询原数组下标 [2, 6] 内的第 3 小原值 (1-indexed, 返回 2)
+    int c1 = pst.count_le(2, 6, 4);                    // 查询下标 [2, 6] 内 <= 4 的元素个数
+    int c2 = pst.count_range(2, 6, 2, 4);              // 查询下标 [2, 6] 内值在 [2, 4] 间的元素个数
+
+    // 2. 树上路径第 k 小 (点权数组 val[1..n] 为 1-indexed):
+    // PersistentSegTree tpst;
+    // tpst.init(val);                                 // 先只做离散化与空间初始化
+    // DFS 建版本链时执行: tpst.roots[u] = tpst.insert(tpst.roots[fa], tpst.get_pos(val[u]));
+    // 查询路径 u->v 第 k 小: ll ans = tpst.query_path_kth(u, v, lca, fa[lca], k); (注意根的父节点 fa[root] 为 0)
 */

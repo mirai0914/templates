@@ -104,10 +104,15 @@ struct MultiplicativeSieve {
 
 /*
 使用示范:
-    EulerSieve es(1000000);
-    bool ok = es.is_prime(998244353);
+    // 1. 只需要质数表时用轻量级 EulerSieve:
+    EulerSieve es(1000000);            // 预处理 1 ~ 1e6 内所有素数 (多测可重复调用 es.build(n))
+    int cnt = es.prm.size();           // 1e6 以内素数总数
+    int first_p = es.prm[0];           // prm 为 0-indexed，prm[0] == 2
+    bool ok = es.is_prime(998244353);  // 若超出构造上界则返回 false
 
+    // 2. 需要积性函数 phi(x) 或莫比乌斯函数 mu(x) 时用 MultiplicativeSieve:
     MultiplicativeSieve ms(1000000);
-    int p10 = ms.phi[10]; // 4
-    int m6 = ms.mu[6];    // 1
+    int p10 = ms.phi[10];              // 4  (1~10 中与 10 互质的个数)
+    int m6 = ms.mu[6];                 // 1  (6 = 2*3 有 2 个不同质因子: (-1)^2 = 1)
+    int m12 = ms.mu[12];               // 0  (含平方因子 2^2)
 */
